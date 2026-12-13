@@ -1,0 +1,15 @@
+From: Security Team <security-alert@example-fake.com>
+To: user@example.com
+Subject: Urgent! Your account will be blocked
+
+Dear Customer,
+
+We detected unusual activity on your account.
+
+Your account will be blocked unless you verify your
+information immediately.
+
+Please verify your account to avoid suspension.
+
+Thank you,
+Security Team
