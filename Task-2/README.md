@@ -1,4 +1,4 @@
-
+ CYBER SECURITY INTERNSHIP
 
 Task 2: Analyze a Phishing Email Sample
 
@@ -13,12 +13,12 @@ To identify phishing characteristics in a suspicious email sample.
 - MXToolbox Email Header Analyzer
 - VirusTotal
 
-3. Email Sample:
+3. Email Sample
 Sender: security-alert@example-fake.com
 
 Subject: Urgent! Your account will be blocked.
 
-5. Phishing Indicators Analysis
+4. Phishing Indicators Analysis
 1. Sender Email Address:
 The sender domain appeared unusual and could not be verified.
 
@@ -37,7 +37,7 @@ The displayed URL and actual destination were compared in a safe demonstration.
 6. Spelling and Grammar:
 The email was examined for spelling mistakes and unusual sentence construction.
 
-5. Conclusion:
+5. Conclusion
 The sample demonstrated common phishing characteristics, including an unusual sender address, urgency and a suspicious verification request. This exercise helped develop awareness of phishing techniques and email threat analysis.
 
 6. Learning Outcomes
