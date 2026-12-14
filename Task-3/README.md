@@ -22,24 +22,31 @@ The objective of this task is to install and configure OpenVAS (Greenbone Vulner
 
 4. Installation Process
 Step 1: Update Kali Linux
+
 sudo apt update
 
 Step 2: Install OpenVAS
+
 sudo apt install gvm -y
 
 Step 3: Configure OpenVAS
+
 sudo gvm-setup
 
 Step 4: Check Installation
+
 sudo gvm-check-setup
 
 Step 5: Synchronize SCAP Data
+
 sudo greenbone-feed-sync --type scap
 
 Step 6: Synchronize CERT Data
+
 sudo greenbone-feed-sync --type cert
 
 Step 7: Start OpenVAS
+
 sudo gvm-start
 
 5. Accessing the OpenVAS Dashboard
