@@ -2,7 +2,7 @@
 
 # Setup and Use a Firewall on Kali Linux
 
-## 1. Project Overview
+##  Overview
 
 The objective of this task is to install, configure, and use a firewall on Kali Linux using UFW (Uncomplicated Firewall). This practical demonstrates how to create firewall rules to allow or block incoming network traffic and manage basic network security.
 
