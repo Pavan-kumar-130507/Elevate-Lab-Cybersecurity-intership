@@ -3,125 +3,277 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Intrusion Detection | SOC Dashboard</title>
+    <title>Sentinel SOC | Intrusion Detection</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
 </head>
 <body>
 
-<header>
-    <div>
-        <h1>SECURITY OPERATIONS CENTER</h1>
-        <p>Log File Analyzer for Intrusion Detection</p>
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>
+                <h2>SENTINEL SOC</h2>
+                <span>SECURITY PLATFORM</span>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <nav>
+            <a href="#overview" class="nav-link active">▦ Dashboard</a>
+            <a href="#analytics" class="nav-link">◫ Analytics</a>
+            <a href="#alerts" class="nav-link">⚠ Security Alerts</a>
+            <a href="#activity" class="nav-link">☷ Log Activity</a>
+            <a href="#reports" class="nav-link">▤ Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span class="status-dot"></span>
+            <span>Detection Engine Ready</span>
+            <small>Local analysis mode</small>
+        </div>
+    </aside>
+
+    <div class="main-area">
+
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">SECURITY / OVERVIEW</span>
+                <h1>Security Operations Center</h1>
+            </div>
+            <div class="system-status">
+                <span class="status-dot"></span>
+                SYSTEM OPERATIONAL
+            </div>
+        </header>
+
+        <main>
+
+            <section id="overview" class="welcome-section">
+                <div>
+                    <h2>Security Overview</h2>
+                    <p>Monitor, analyze and investigate suspicious network activity.</p>
+                </div>
+                <a class="primary-button" href="{{ url_for('download_report') }}">
+                    ↓ Export Incident Report
+                </a>
+            </section>
+
+            <section class="stats-grid">
+
+                <article class="metric-card blue">
+                    <div class="metric-top">
+                        <span>APACHE EVENTS</span>
+                        <span class="metric-icon">◫</span>
+                    </div>
+                    <strong>{{ stats.apache_records }}</strong>
+                    <small>Web server log records</small>
+                </article>
+
+                <article class="metric-card purple">
+                    <div class="metric-top">
+                        <span>SSH EVENTS</span>
+                        <span class="metric-icon">⌘</span>
+                    </div>
+                    <strong>{{ stats.ssh_records }}</strong>
+                    <small>Authentication log records</small>
+                </article>
+
+                <article class="metric-card orange">
+                    <div class="metric-top">
+                        <span>SECURITY ALERTS</span>
+                        <span class="metric-icon">⚠</span>
+                    </div>
+                    <strong>{{ stats.total_alerts }}</strong>
+                    <small>Detected suspicious patterns</small>
+                </article>
+
+                <article class="metric-card red">
+                    <div class="metric-top">
+                        <span>HIGH SEVERITY</span>
+                        <span class="metric-icon">!</span>
+                    </div>
+                    <strong>{{ stats.high_alerts }}</strong>
+                    <small>Require investigation</small>
+                </article>
+
+            </section>
+
+            <section id="analytics" class="content-panel">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">VISUAL INTELLIGENCE</span>
+                        <h2>Traffic Analytics</h2>
+                        <p>Visual analysis of recorded Apache traffic.</p>
+                    </div>
+                    <span class="data-tag">LOG DATA</span>
+                </div>
+
+                <div class="charts">
+                    <div class="chart-card">
+                        <h3>Requests by IP Address</h3>
+                        <img src="{{ url_for('static', filename='ip_chart.png') }}"
+                             alt="Requests by IP chart">
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>HTTP Status Distribution</h3>
+                        <img src="{{ url_for('static', filename='status_chart.png') }}"
+                             alt="HTTP status chart">
+                    </div>
+
+                    <div class="chart-card chart-wide">
+                        <h3>Hourly Traffic Distribution</h3>
+                        <img src="{{ url_for('static', filename='hourly_chart.png') }}"
+                             alt="Apache requests by hour chart">
+                    </div>
+                </div>
+            </section>
+
+            <section id="alerts" class="content-panel">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">THREAT MONITORING</span>
+                        <h2>Security Alerts</h2>
+                        <p>Review suspicious activity detected by the analysis engine.</p>
+                    </div>
+                    <span class="data-tag">{{ stats.total_alerts }} DETECTED</span>
+                </div>
+
+                <div class="alert-controls">
+                    <input id="alertSearch" type="search"
+                           placeholder="Search IP address or threat...">
+
+                    <select id="severityFilter">
+                        <option value="all">All severities</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+
+                <div class="table-wrap">
+                    <table id="alertsTable">
+                        <thead>
+                            <tr>
+                                <th>IP ADDRESS</th>
+                                <th>DETECTION</th>
+                                <th>EVENT COUNT</th>
+                                <th>SEVERITY</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alert in alerts %}
+                            <tr class="alert-row"
+                                data-severity="{{ alert.severity|lower }}">
+                                <td class="ip-cell">{{ alert.ip }}</td>
+                                <td>{{ alert.threat }}</td>
+                                <td>{{ alert.count|default("—") }}</td>
+                                <td>
+                                    <span class="severity {{ alert.severity|lower }}">
+                                        {{ alert.severity }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <p id="noAlerts" class="empty-state"
+                   {% if alerts %}hidden{% endif %}>
+                    No matching security alerts found.
+                </p>
+            </section>
+
+            <section id="activity" class="content-panel">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">EVENT MONITORING</span>
+                        <h2>Recent Apache Activity</h2>
+                        <p>Recorded HTTP requests from the Apache access log.</p>
+                    </div>
+                    <span class="data-tag">{{ apache|length }} RECORDS</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>IP ADDRESS</th>
+                                <th>METHOD</th>
+                                <th>REQUEST PATH</th>
+                                <th>HTTP STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in apache %}
+                            <tr>
+                                <td class="ip-cell">{{ row.ip }}</td>
+                                <td>{{ row.method }}</td>
+                                <td>{{ row.path }}</td>
+                                <td>
+                                    <span class="http-code code-{{ row.status }}">
+                                        {{ row.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="reports" class="report-banner">
+                <div>
+                    <span class="eyebrow">INCIDENT DOCUMENTATION</span>
+                    <h2>Security Incident Report</h2>
+                    <p>Generate a PDF containing the currently detected security alerts.</p>
+                </div>
+                <a class="primary-button" href="{{ url_for('download_report') }}">
+                    Download PDF
+                </a>
+            </section>
+
+        </main>
+
+        <footer>
+            SENTINEL SOC · Log File Analyzer for Intrusion Detection · Educational Project
+        </footer>
+
     </div>
-    <span class="online">● SYSTEM ONLINE</span>
-</header>
+</div>
 
-<main>
-    <h2>Security Overview</h2>
-    <p>Apache and SSH log monitoring and threat analysis</p>
+<script>
+    const searchInput = document.getElementById("alertSearch");
+    const severityFilter = document.getElementById("severityFilter");
+    const alertRows = document.querySelectorAll(".alert-row");
+    const noAlerts = document.getElementById("noAlerts");
 
-    <section class="stats">
-        <div class="card">
-            <h3>Apache Records</h3>
-            <strong>{{ stats.apache_records }}</strong>
-        </div>
+    function filterAlerts() {
+        const query = searchInput.value.toLowerCase().trim();
+        const severity = severityFilter.value;
+        let visible = 0;
 
-        <div class="card">
-            <h3>SSH Records</h3>
-            <strong>{{ stats.ssh_records }}</strong>
-        </div>
+        alertRows.forEach(row => {
+            const matchesText = row.textContent.toLowerCase().includes(query);
+            const matchesSeverity =
+                severity === "all" || row.dataset.severity === severity;
 
-        <div class="card">
-            <h3>Total Alerts</h3>
-            <strong>{{ stats.total_alerts }}</strong>
-        </div>
+            const show = matchesText && matchesSeverity;
+            row.hidden = !show;
 
-        <div class="card">
-            <h3>High Severity</h3>
-            <strong>{{ stats.high_alerts }}</strong>
-        </div>
-    </section>
+            if (show) visible++;
+        });
 
-    <section class="panel">
-        <h2>Traffic Analysis</h2>
-        <div class="charts">
-            <img src="{{ url_for('static', filename='ip_chart.png') }}"
-                 alt="Requests by IP chart">
-            <img src="{{ url_for('static', filename='status_chart.png') }}"
-                 alt="HTTP status chart">
-        </div>
-    </section>
+        noAlerts.hidden = visible !== 0;
+    }
 
-    <section class="panel">
-        <h2>Security Alerts</h2>
-
-        {% if alerts %}
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>IP Address</th>
-                        <th>Threat</th>
-                        <th>Count</th>
-                        <th>Severity</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for alert in alerts %}
-                    <tr>
-                        <td>{{ alert.ip }}</td>
-                        <td>{{ alert.threat }}</td>
-                        <td>{{ alert.count }}</td>
-                        <td>
-                            <span class="severity {{ alert.severity|lower }}">
-                                {{ alert.severity }}
-                            </span>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        {% else %}
-        <p>No suspicious patterns detected.</p>
-        {% endif %}
-
-        <a class="download" href="{{ url_for('download_report') }}">
-            Download PDF Incident Report
-        </a>
-    </section>
-
-    <section class="panel">
-        <h2>Recent Apache Requests</h2>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>IP Address</th>
-                        <th>Method</th>
-                        <th>Path</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in apache %}
-                    <tr>
-                        <td>{{ row.ip }}</td>
-                        <td>{{ row.method }}</td>
-                        <td>{{ row.path }}</td>
-                        <td>{{ row.status }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </section>
-</main>
-
-<footer>
-    Log File Analyzer for Intrusion Detection | Educational Project
-</footer>
+    searchInput.addEventListener("input", filterAlerts);
+    severityFilter.addEventListener("change", filterAlerts);
+</script>
 
 </body>
 </html>

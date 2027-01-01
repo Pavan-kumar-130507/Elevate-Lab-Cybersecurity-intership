@@ -18,7 +18,13 @@ from app.detection.threat_detector import (
 
 from app.visualization.charts import (
     generate_ip_chart,
-    generate_status_chart
+    generate_status_chart,
+    generate_hourly_chart
+)
+
+from app.detection.ip_checker import (
+    load_public_blacklist,
+    check_multiple_ips
 )
 
 from app.reports.export_report import export_incident_report
@@ -50,6 +56,30 @@ def analyze_logs():
     alerts.extend(detect_apache_scanning(apache))
     alerts.extend(detect_traffic_spikes(apache))
 
+    # Check observed IPs against the public threat-intelligence feed.
+    observed_ips = set()
+
+    if "ip" in apache.columns:
+        observed_ips.update(apache["ip"].dropna().astype(str))
+
+    if "ip" in ssh.columns:
+        observed_ips.update(ssh["ip"].dropna().astype(str))
+
+    blacklist = load_public_blacklist()
+    reputation_results = check_multiple_ips(
+        sorted(observed_ips),
+        blacklist
+    )
+
+    for result in reputation_results:
+        if result["blacklisted"]:
+            alerts.append({
+                "ip": result["ip"],
+                "threat": "IP matched public threat-intelligence feed",
+                "severity": "MEDIUM",
+                "source": "FireHOL Level 1"
+            })
+
     os.makedirs(STATIC_FOLDER, exist_ok=True)
 
     generate_ip_chart(
@@ -60,6 +90,11 @@ def analyze_logs():
     generate_status_chart(
         apache,
         os.path.join(STATIC_FOLDER, "status_chart.png")
+    )
+
+    generate_hourly_chart(
+        apache,
+        os.path.join(STATIC_FOLDER, "hourly_chart.png")
     )
 
     return apache, ssh, alerts

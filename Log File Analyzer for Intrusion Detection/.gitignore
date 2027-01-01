@@ -6,3 +6,6 @@ venv/
 reports/*.pdf
 static/*.png
 .DS_Store
+
+# Downloaded threat intelligence cache
+data/firehol_level1.netset
