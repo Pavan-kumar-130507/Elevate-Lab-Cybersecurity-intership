@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intrusion Detection | SOC Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>SECURITY OPERATIONS CENTER</h1>
+        <p>Log File Analyzer for Intrusion Detection</p>
+    </div>
+    <span class="online">● SYSTEM ONLINE</span>
+</header>
+
+<main>
+    <h2>Security Overview</h2>
+    <p>Apache and SSH log monitoring and threat analysis</p>
+
+    <section class="stats">
+        <div class="card">
+            <h3>Apache Records</h3>
+            <strong>{{ stats.apache_records }}</strong>
+        </div>
+
+        <div class="card">
+            <h3>SSH Records</h3>
+            <strong>{{ stats.ssh_records }}</strong>
+        </div>
+
+        <div class="card">
+            <h3>Total Alerts</h3>
+            <strong>{{ stats.total_alerts }}</strong>
+        </div>
+
+        <div class="card">
+            <h3>High Severity</h3>
+            <strong>{{ stats.high_alerts }}</strong>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Traffic Analysis</h2>
+        <div class="charts">
+            <img src="{{ url_for('static', filename='ip_chart.png') }}"
+                 alt="Requests by IP chart">
+            <img src="{{ url_for('static', filename='status_chart.png') }}"
+                 alt="HTTP status chart">
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Security Alerts</h2>
+
+        {% if alerts %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>IP Address</th>
+                        <th>Threat</th>
+                        <th>Count</th>
+                        <th>Severity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for alert in alerts %}
+                    <tr>
+                        <td>{{ alert.ip }}</td>
+                        <td>{{ alert.threat }}</td>
+                        <td>{{ alert.count }}</td>
+                        <td>
+                            <span class="severity {{ alert.severity|lower }}">
+                                {{ alert.severity }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>No suspicious patterns detected.</p>
+        {% endif %}
+
+        <a class="download" href="{{ url_for('download_report') }}">
+            Download PDF Incident Report
+        </a>
+    </section>
+
+    <section class="panel">
+        <h2>Recent Apache Requests</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>IP Address</th>
+                        <th>Method</th>
+                        <th>Path</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in apache %}
+                    <tr>
+                        <td>{{ row.ip }}</td>
+                        <td>{{ row.method }}</td>
+                        <td>{{ row.path }}</td>
+                        <td>{{ row.status }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer>
+    Log File Analyzer for Intrusion Detection | Educational Project
+</footer>
+
+</body>
+</html>
